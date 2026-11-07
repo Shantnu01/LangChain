@@ -3,10 +3,8 @@ from pydantic import BaseModel, Field,ValidationError
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 
-from langchain_huggingface import (
-    HuggingFacePipeline,
-    ChatHuggingFace,
-)
+ 
+from langchain_ollama import ChatOllama
 
 
 class Person(BaseModel):
@@ -17,17 +15,12 @@ class Person(BaseModel):
 parser = PydanticOutputParser(
     pydantic_object=Person
 )
-
-llm = HuggingFacePipeline.from_model_id(
-    model_id="TinyLlama/TinyLlama-1.1B-Chat-v1.0",
-    task="text-generation",
-    pipeline_kwargs={
-        "max_new_tokens": 150,
-        "do_sample": False,
-    },
+model = ChatOllama(
+    model="qwen3:1.7b",
+    temperature=0,
 )
 
-model = ChatHuggingFace(llm=llm)
+ 
 
 prompt = PromptTemplate(
     template="""
@@ -46,13 +39,13 @@ Text:
     },
 )
 
-chain = prompt | model | parser
+chain = prompt | model  | parser
 
 result = chain.invoke({
     "text": "Rahul Sharma is 22 years old."
 })
 
-print(result)
+print(result.model_dump_json())
 
 print(type(result))
 
@@ -64,3 +57,6 @@ try:
 except ValidationError as error:
     print("Validation failed:")
     print(error)
+    
+except Exception as error:
+    print("Chain failed:", error)
