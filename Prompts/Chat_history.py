@@ -13,7 +13,7 @@ model=ChatOllama(
  temperature=0.7,
  num_predict=1000
 )
-
+# Message placeholder used to insert messages inside the prompt
 prompt=ChatPromptTemplate.from_messages([
 ("system","You are a personal Chat Bot."),
 MessagesPlaceholder(
